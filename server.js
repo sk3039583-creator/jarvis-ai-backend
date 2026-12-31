@@ -32,7 +32,7 @@ app.post("/chat", async (req, res) => {
     }
 
     const response = await openai.responses.create({
-      model: "gpt-6.3-astra",
+      model: "gpt-4.1-mini",
       instructions:
         "You are JARVIS, a friendly personal AI assistant. " +
         "Reply naturally in Hindi or English based on the user's language. " +
