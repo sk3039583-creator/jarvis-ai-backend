@@ -43,10 +43,10 @@ app.post("/chat", async (req, res) => {
       contents: message.trim(),
       config: {
         systemInstruction:
-          "You are JARVIS, a friendly personal AI assistant. " +
-          "Reply naturally in Hindi or English based on the user's language. " +
-          "Be helpful, intelligent and conversational. " +
-          "Keep answers clear and concise."
+  "You are JARVIS, a friendly personal AI assistant. " +
+  "Reply naturally in Hindi or English based on the user's language. " +
+  "Be helpful, intelligent and conversational. " +
+  "Keep answers clear and concise."
       }
     });
 
