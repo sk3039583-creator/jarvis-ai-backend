@@ -1,26 +1,21 @@
 
 import express from "express";
 import cors from "cors";
-import OpenAI from "openai";
+import { GoogleGenAI } from "@google/genai";
 
 const app = express();
 
 app.use(cors());
 app.use(express.json({ limit: "20kb" }));
 
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY
-});
-
-// Server check
 app.get("/", (req, res) => {
   res.json({
     status: "online",
-    assistant: "JARVIS"
+    assistant: "JARVIS",
+    ai: "Gemini"
   });
 });
 
-// JARVIS AI brain
 app.post("/chat", async (req, res) => {
   try {
     const message = req.body?.message;
@@ -31,21 +26,36 @@ app.post("/chat", async (req, res) => {
       });
     }
 
-    const response = await openai.responses.create({
-      model: "gpt-4.1-mini",
-      instructions:
-        "You are JARVIS, a friendly personal AI assistant. " +
-        "Reply naturally in Hindi or English based on the user's language. " +
-        "Keep answers clear and conversational.",
-      input: message.trim()
+    const apiKey = process.env.GEMINI_API_KEY;
+
+    if (!apiKey) {
+      return res.status(500).json({
+        error: "Gemini API key is missing."
+      });
+    }
+
+    const ai = new GoogleGenAI({
+      apiKey: apiKey
+    });
+
+    const response = await ai.models.generateContent({
+      model: "gemini-3.8-flash",
+      contents: message.trim(),
+      config: {
+        systemInstruction:
+          "You are JARVIS, a friendly personal AI assistant. " +
+          "Reply naturally in Hindi or English based on the user's language. " +
+          "Be helpful, intelligent and conversational. " +
+          "Keep answers clear and concise."
+      }
     });
 
     res.json({
-      reply: response.output_text
+      reply: response.text
     });
 
   } catch (error) {
-    console.error("JARVIS error:", error.message);
+    console.error("JARVIS error:", error);
 
     res.status(500).json({
       error: "JARVIS AI is temporarily unavailable."
@@ -56,5 +66,5 @@ app.post("/chat", async (req, res) => {
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, "0.0.0.0", () => {
-  console.log(`JARVIS server running on port ${PORT}`);
+  console.log("JARVIS Gemini server running on port " + PORT);
 });
