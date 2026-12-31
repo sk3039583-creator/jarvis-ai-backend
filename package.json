@@ -2,6 +2,7 @@
 {
   "name": "jarvis-ai-backend",
   "version": "1.0.0",
+  "type": "module",
   "description": "JARVIS OpenAI Assistant Backend",
   "main": "server.js",
   "scripts": {
