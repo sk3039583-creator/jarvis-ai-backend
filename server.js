@@ -76,7 +76,9 @@ app.post("/speak", async (req, res) => {
     const apiKey = process.env.ELEVENLABS_API_KEY;
     const voiceId = process.env.ELEVENLABS_VOICE_ID;
 
-    if (!apiKey || !voiceId) {
+        if (!apiKey || !voiceId) {
+      console.error("Missing ElevenLabs API key or Voice ID.");
+
       return res.status(500).json({
         error: "ElevenLabs environment variables are missing."
       });
@@ -118,11 +120,11 @@ app.post("/speak", async (req, res) => {
     res.setHeader("Content-Disposition", "inline; filename=jarvis.mp3");
     res.send(audio);
 
-  } catch (error) {
-    console.error("Voice error:", error);
+    } catch (error) {
+    console.error("VOICE SERVER ERROR:", error);
 
     res.status(500).json({
-      error: "Voice server error."
+      error: error.message || String(error)
     });
   }
 });
