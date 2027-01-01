@@ -76,6 +76,9 @@ app.post("/speak", async (req, res) => {
     const apiKey = process.env.ELEVENLABS_API_KEY;
     const voiceId = process.env.ELEVENLABS_VOICE_ID;
 
+console.log("ElevenLabs API Key exists:", !!apiKey);
+console.log("ElevenLabs Voice ID exists:", !!voiceId);
+
         if (!apiKey || !voiceId) {
       console.error("Missing ElevenLabs API key or Voice ID.");
 
