@@ -62,7 +62,70 @@ app.post("/chat", async (req, res) => {
     });
   }
 });
+// ELEVENLABS CINEMATIC FEMALE VOICE
+app.post("/speak", async (req, res) => {
+  try {
+    const text = req.body?.text;
 
+    if (typeof text !== "string" || !text.trim()) {
+      return res.status(400).json({
+        error: "Please send text."
+      });
+    }
+
+    const apiKey = process.env.ELEVENLABS_API_KEY;
+    const voiceId = process.env.ELEVENLABS_VOICE_ID;
+
+    if (!apiKey || !voiceId) {
+      return res.status(500).json({
+        error: "ElevenLabs environment variables are missing."
+      });
+    }
+
+    const response = await fetch(
+      `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}?output_format=mp3_44100_128`,
+      {
+        method: "POST",
+        headers: {
+          "xi-api-key": apiKey,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          text: text.trim(),
+          model_id: "eleven_multilingual_v2",
+          voice_settings: {
+            stability: 0.45,
+            similarity_boost: 0.80,
+            style: 0.35,
+            use_speaker_boost: true
+          }
+        })
+      }
+    );
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error("ElevenLabs error:", errorText);
+
+      return res.status(502).json({
+        error: "Voice generation failed."
+      });
+    }
+
+    const audio = Buffer.from(await response.arrayBuffer());
+
+    res.setHeader("Content-Type", "audio/mpeg");
+    res.setHeader("Content-Disposition", "inline; filename=jarvis.mp3");
+    res.send(audio);
+
+  } catch (error) {
+    console.error("Voice error:", error);
+
+    res.status(500).json({
+      error: "Voice server error."
+    });
+  }
+});
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, "0.0.0.0", () => {
